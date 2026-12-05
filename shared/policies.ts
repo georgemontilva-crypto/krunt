@@ -1,6 +1,6 @@
 /**
  * Website policies, from "KrunkD_Website_Policies_Final.pdf" (Nov 2026), with the contact
- * email updated to hello@krunkup.com (Dec 2026). To change a policy, edit the text here and redeploy.
+ * email updated to hello@krunkdup.com (Dec 2026). To change a policy, edit the text here and redeploy.
  */
 export type Policy = { slug: string; title: string; subtitle: string; sections: { heading: string; body: string }[] };
 
@@ -12,7 +12,7 @@ export const POLICIES: Policy[] = [
     "sections": [
       {
         "heading": "About these terms",
-        "body": "These terms apply when you use www.krunkdup.com or place a retail order through the site. The store is operated by KrunkD, doing business as Krunk’d. You can reach us at hello@krunkup.com."
+        "body": "These terms apply when you use www.krunkdup.com or place a retail order through the site. The store is operated by KrunkD, doing business as Krunk’d. You can reach us at hello@krunkdup.com."
       },
       {
         "heading": "Who can order",
@@ -36,7 +36,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "heading": "Questions and order issues",
-        "body": "See our Shipping Policy and Returns & Refunds Policy for delivery, cancellations, and retail order issues. These terms preserve applicable consumer rights. Email hello@krunkup.com for help."
+        "body": "See our Shipping Policy and Returns & Refunds Policy for delivery, cancellations, and retail order issues. These terms preserve applicable consumer rights. Email hello@krunkdup.com for help."
       }
     ]
   },
@@ -59,7 +59,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "heading": "Newsletter and advertising",
-        "body": "We use your email address for advertising only if you subscribe to the KrunkD newsletter. You can unsubscribe at any time by emailing hello@krunkup.com. Unsubscribing stops promotional emails. You can still receive updates about orders you place."
+        "body": "We use your email address for advertising only if you subscribe to the KrunkD newsletter. You can unsubscribe at any time by emailing hello@krunkdup.com. Unsubscribing stops promotional emails. You can still receive updates about orders you place."
       },
       {
         "heading": "Third-party sharing",
@@ -67,11 +67,11 @@ export const POLICIES: Policy[] = [
       },
       {
         "heading": "Privacy requests",
-        "body": "To ask about your information or request access, correction, or deletion, email hello@krunkup.com with the subject “Privacy Request.” Include the email address associated with your account or order. We may need to verify your identity. Please wait for instructions before sending identity documents."
+        "body": "To ask about your information or request access, correction, or deletion, email hello@krunkdup.com with the subject “Privacy Request.” Include the email address associated with your account or order. We may need to verify your identity. Please wait for instructions before sending identity documents."
       },
       {
         "heading": "Age restriction",
-        "body": "Our store is intended for adults 21 and older. If you believe someone under 21 submitted personal information, please contact hello@krunkup.com."
+        "body": "Our store is intended for adults 21 and older. If you believe someone under 21 submitted personal information, please contact hello@krunkdup.com."
       }
     ]
   },
@@ -94,7 +94,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "heading": "Address changes and missing packages",
-        "body": "If you entered the wrong address, email hello@krunkup.com as soon as possible with your order number and corrected address. We’ll confirm whether we can update it before shipment. If tracking shows delivery and you cannot locate your package, contact us with your order number so we can investigate with the carrier."
+        "body": "If you entered the wrong address, email hello@krunkdup.com as soon as possible with your order number and corrected address. We’ll confirm whether we can update it before shipment. If tracking shows delivery and you cannot locate your package, contact us with your order number so we can investigate with the carrier."
       }
     ]
   },
@@ -105,11 +105,11 @@ export const POLICIES: Policy[] = [
     "sections": [
       {
         "heading": "30-day return window",
-        "body": "You may request a return within 30 days of delivery. Email hello@krunkup.com with your order number, the item you wish to return, and the reason for the return. We’ll reply with instructions. Please contact us before sending any product back. Your rights under applicable law continue to apply."
+        "body": "You may request a return within 30 days of delivery. Email hello@krunkdup.com with your order number, the item you wish to return, and the reason for the return. We’ll reply with instructions. Please contact us before sending any product back. Your rights under applicable law continue to apply."
       },
       {
         "heading": "If something is wrong with your order",
-        "body": "If an item arrives damaged, defective, incorrect, or missing, email hello@krunkup.com as soon as you discover the issue. Include your order number, the affected product and quantity, and a brief description. For visible damage or an incorrect item, a photo of the product and packaging helps us identify what happened. If a disposable appears damaged or is leaking, leave it unused and contact us for instructions."
+        "body": "If an item arrives damaged, defective, incorrect, or missing, email hello@krunkdup.com as soon as you discover the issue. Include your order number, the affected product and quantity, and a brief description. For visible damage or an incorrect item, a photo of the product and packaging helps us identify what happened. If a disposable appears damaged or is leaking, leave it unused and contact us for instructions."
       },
       {
         "heading": "How we resolve a problem",
@@ -125,7 +125,7 @@ export const POLICIES: Policy[] = [
       },
       {
         "heading": "Wholesale purchases",
-        "body": "For case orders placed through an approved wholesale account, contact your sales representative or hello@krunkup.com and include your invoice number. The written terms for your wholesale order apply."
+        "body": "For case orders placed through an approved wholesale account, contact your sales representative or hello@krunkdup.com and include your invoice number. The written terms for your wholesale order apply."
       }
     ]
   }

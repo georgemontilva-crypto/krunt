@@ -22,6 +22,13 @@
       "when": 1796486527135,
       "tag": "0002_coming_soon_and_email",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796488226265,
+      "tag": "0003_contact_email_krunkdup",
+      "breakpoints": true
     }
   ]
 }

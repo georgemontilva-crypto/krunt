@@ -198,7 +198,7 @@ export const RETAIL_MAX_QTY = 20;
 
 export const DEFAULT_SETTINGS = {
   company: "Krunk'd",
-  email: "hello@krunkup.com",
+  email: "hello@krunkdup.com",
   phone: "",
   address: "",
   instagram: "",
