@@ -60,7 +60,7 @@ export default function Policy() {
           </nav>
         </div>
       </section>
-      <Tape tilt={-1.5} words={["Krunk'd", "Website policies", "21+ only", "hello@krunkd.com"]} />
+      <Tape tilt={-1.5} words={["Krunk'd", "Website policies", "21+ only", "hello@krunkup.com"]} />
       <section className="paper px-5 py-16 md:px-8 md:py-24">
         <AnimatePresence mode="wait">
           <motion.div

@@ -55,6 +55,9 @@ export const ordersRouter = router({
         const p = v && catalog.find(c => c.id === v.productId);
         if (!v || !p) throw new TRPCError({ code: "BAD_REQUEST", message: "An item in your cart is no longer available" });
         const flavor = flavorByKey(v.flavorKey);
+        if (p.comingSoon) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: `${p.shortName} isn't available to order yet` });
+        }
         if (!v.inStock) {
           throw new TRPCError({ code: "BAD_REQUEST", message: `${p.shortName} ${flavor.name} is sold out right now` });
         }

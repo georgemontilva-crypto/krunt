@@ -8,7 +8,7 @@ import { Reveal, SlamText, TiltCard } from "@/components/Bits";
 import { LazyViewer } from "@/components/LazyViewer";
 import { SprayCanvas } from "@/components/SprayCanvas";
 import { Tape } from "@/components/Tape";
-import { formatMoney, useCatalog } from "@/lib/catalog";
+import { priceLabel, useCatalog } from "@/lib/catalog";
 import { packImage, useFlavor } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,8 @@ const LINES: { slug: ProductKind; label: string }[] = [
   { slug: "disposable", label: "Disposable" },
   { slug: "preroll-pack", label: "2 Pack" },
   { slug: "preroll-tube", label: "Tube" },
-  { slug: "flower-jar", label: "Jar" },
+  { slug: "flower-jar", label: "3.5g Jar" },
+  { slug: "flower-1g", label: "1g Jar" },
 ];
 
 /* ─── Hero: the wall ─────────────────────────────────────────────────────── */
@@ -109,14 +110,14 @@ function Hero() {
         </div>
 
         {/* Line switch */}
-        <div className="relative -mt-4 flex gap-1 border-2 border-white/15 bg-black/60 p-1 backdrop-blur" role="tablist" aria-label="Product">
+        <div className="no-scrollbar relative -mt-4 flex max-w-full gap-1 overflow-x-auto border-2 border-white/15 bg-black/60 p-1 backdrop-blur" role="tablist" aria-label="Product">
           {LINES.map(l => (
             <button
               key={l.slug}
               role="tab"
               aria-selected={line === l.slug}
               onClick={() => setLine(l.slug)}
-              className={cn("label relative px-3 py-2.5 text-[0.68rem] transition-colors md:px-5", line === l.slug ? "text-black" : "text-paper")}
+              className={cn("label relative shrink-0 whitespace-nowrap px-2.5 py-2.5 text-[0.62rem] transition-colors sm:text-[0.68rem] md:px-5", line === l.slug ? "text-black" : "text-paper")}
             >
               {line === l.slug && <motion.span layoutId="hero-line" className="absolute inset-0 bg-[var(--flavor)]" />}
               <span className="relative">{l.label}</span>
@@ -203,7 +204,7 @@ function Lineup() {
           </h2>
         </Reveal>
       </div>
-      <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 md:mx-auto md:grid md:max-w-7xl md:grid-cols-2 md:gap-8 lg:grid-cols-4 lg:gap-6 md:overflow-visible md:px-8">
+      <div className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 md:mx-auto md:grid md:max-w-7xl md:grid-cols-3 md:gap-6 xl:grid-cols-5 xl:gap-5 md:overflow-visible md:px-8">
         {LINES.map((l, i) => {
           const p = data?.products.find(x => x.slug === l.slug);
           return (
@@ -223,15 +224,15 @@ function Lineup() {
                       className="relative h-[82%] w-auto object-contain drop-shadow-[0_25px_30px_rgba(0,0,0,.7)] transition-transform duration-500 [transform:translateZ(60px)] group-hover:-translate-y-3 group-hover:rotate-[-4deg] group-hover:scale-105"
                     />
                   </div>
-                  <div className="flex flex-1 items-end justify-between gap-3 border-t-4 border-white/10 p-5">
+                  <div className="flex flex-1 items-end justify-between gap-3 border-t-4 border-white/10 p-5 xl:flex-col xl:items-start xl:p-4">
                     <div>
-                      <h3 className="font-display text-4xl">{p?.shortName ?? l.label}</h3>
+                      <h3 className="font-display text-4xl xl:text-3xl">{p?.shortName ?? l.label}</h3>
                       <p className="mt-1 text-sm text-smoke">{p?.tagline}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="label text-smoke">{data?.wholesale ? "Wholesale" : "From"}</p>
-                      <p className="font-display text-3xl text-[var(--flavor)]">
-                        {p ? formatMoney(data?.wholesale && p.wholesalePriceCents != null ? p.wholesalePriceCents : p.retailPriceCents) : "—"}
+                    <div className="text-right xl:flex xl:items-baseline xl:gap-2 xl:text-left">
+                      {!p?.comingSoon && <p className="label text-smoke">{data?.wholesale ? "Wholesale" : "From"}</p>}
+                      <p className={cn("font-display text-[var(--flavor)]", p?.comingSoon ? "max-w-[5.5rem] text-xl leading-none xl:max-w-none xl:text-2xl" : "text-3xl")}>
+                        {p ? priceLabel(p, data?.wholesale) : "—"}
                       </p>
                     </div>
                   </div>
@@ -258,7 +259,7 @@ function FlavorWall() {
             <p className="label text-[var(--flavor)]">The flavor wall</p>
             <h2 className="font-display mt-2 text-[13vw] md:text-[7rem]">Six ways to lose it</h2>
           </div>
-          <p className="max-w-xs text-smoke">Every flavor comes as a disposable, a 2 pack, a tube and a 3.5g jar. Tap one to crack it open.</p>
+          <p className="max-w-xs text-smoke">Every flavor comes as a disposable, a 2 pack, a tube, a 3.5g jar and a 1g jar. Tap one to crack it open.</p>
         </Reveal>
       </div>
       <ul className="mt-12 border-t-2 border-white/10">
@@ -320,7 +321,7 @@ function FlavorWall() {
                             initial={{ y: 120, rotate: (j - 1) * 14 }}
                             animate={{ y: 0, rotate: (j - 1) * 6 }}
                             transition={{ delay: 0.1 + j * 0.07, type: "spring", stiffness: 200, damping: 16 }}
-                            className="h-full w-auto min-w-0 max-w-[27%] object-contain object-bottom drop-shadow-[0_20px_20px_rgba(0,0,0,.45)]"
+                            className="h-full w-auto min-w-0 max-w-[21%] object-contain object-bottom drop-shadow-[0_20px_20px_rgba(0,0,0,.45)]"
                           />
                         ))}
                       </div>

@@ -33,6 +33,8 @@ export const products = mysqlTable("products", {
   /** Wholesale buyers order in multiples of this. */
   caseSize: int("case_size").notNull().default(10),
   published: boolean("published").notNull().default(true),
+  /** Listed with "Coming soon" instead of a price; orders for it are refused. */
+  comingSoon: boolean("coming_soon").notNull().default(false),
   sortOrder: int("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),

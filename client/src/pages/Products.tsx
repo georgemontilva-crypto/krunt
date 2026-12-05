@@ -23,7 +23,7 @@ function Billboard({ p, index, wholesale }: { p: CatalogProduct; index: number; 
   const cart = useCart();
   const variant = p.variants.find(v => v.flavorKey === flavor);
   const add = () => {
-    if (!variant?.inStock) return;
+    if (!variant?.inStock || p.comingSoon) return;
     cart.add(variant.id, qty);
     toast.success(`${qty} × ${f.name} ${p.shortName} added`, {
       action: { label: "View cart", onClick: () => cart.setOpen(true) },
@@ -76,11 +76,15 @@ function Billboard({ p, index, wholesale }: { p: CatalogProduct; index: number; 
                 </button>
               ))}
             </div>
-            <p className="mt-8">
-              <span className="font-display text-5xl">{formatMoney(price)}</span>
-              <span className="label ml-2 text-smoke">{wholesale ? `/ unit · case of ${p.caseSize}` : "each"}</span>
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            {p.comingSoon ? (
+              <p className="font-display mt-8 animate-flicker text-5xl" style={{ color: f.color }}>Coming soon</p>
+            ) : (
+              <p className="mt-8">
+                <span className="font-display text-5xl">{formatMoney(price)}</span>
+                <span className="label ml-2 text-smoke">{wholesale ? `/ unit · case of ${p.caseSize}` : "each"}</span>
+              </p>
+            )}
+            <div className={cn("mt-4 flex flex-wrap items-center gap-3", p.comingSoon && "hidden")}>
               <QtyStepper value={qty} step={step} max={wholesale ? undefined : RETAIL_MAX_QTY} onChange={v => setQty(Math.max(step, v))} />
               <button
                 type="button"
@@ -115,7 +119,7 @@ export default function Products() {
   return (
     <>
       <PageHead kicker="Shop" title="The goods">
-        <p className="mt-6 max-w-xl text-lg text-smoke">Four formats, six flavors, one attitude. Pick a format, pick a flavor, spin it in 3D.</p>
+        <p className="mt-6 max-w-xl text-lg text-smoke">Five formats, six flavors, one attitude. Pick a format, pick a flavor, spin it in 3D.</p>
       </PageHead>
       <Tape tilt={-1.5} />
       <div className="bg-ink">

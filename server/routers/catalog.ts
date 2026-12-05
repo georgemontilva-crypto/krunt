@@ -37,6 +37,7 @@ export const catalogRouter = router({
         wholesalePriceCents: z.number().int().min(0).max(10_000_00).optional(),
         caseSize: z.number().int().min(1).max(1000).optional(),
         published: z.boolean().optional(),
+        comingSoon: z.boolean().optional(),
       })
     )
     .mutation(async ({ input: { id, ...data } }) => {

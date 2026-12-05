@@ -23,6 +23,7 @@ export function resolveCart(lines: CartLine[], data: CatalogData | undefined) {
       const flavor = flavorByKey(v.flavorKey);
       const unit = data.wholesale && p.wholesalePriceCents != null ? p.wholesalePriceCents : p.retailPriceCents;
       const step = data.wholesale && p.caseSize ? p.caseSize : 1;
+      if (p.comingSoon) problems.push(`${p.shortName} isn't available yet`);
       if (!v.inStock) problems.push(`${p.shortName} ${flavor.name} is sold out`);
       if (step > 1 && line.quantity % step !== 0) problems.push(`${p.shortName} ${flavor.name}: order in cases of ${step}`);
       if (!data.wholesale && line.quantity > RETAIL_MAX_QTY) problems.push(`Max ${RETAIL_MAX_QTY} per flavor on retail`);
@@ -30,4 +31,14 @@ export function resolveCart(lines: CartLine[], data: CatalogData | undefined) {
     }
   }
   return { items, subtotal: items.reduce((s, i) => s + i.total, 0), problems };
+}
+
+/** Price shown for a product: wholesale for approved accounts, else retail. */
+export function unitPrice(p: CatalogProduct, wholesale: boolean | undefined) {
+  return wholesale && p.wholesalePriceCents != null ? p.wholesalePriceCents : p.retailPriceCents;
+}
+
+/** "Coming soon" for products without a price yet, otherwise the money amount. */
+export function priceLabel(p: CatalogProduct, wholesale: boolean | undefined) {
+  return p.comingSoon ? "Coming soon" : formatMoney(unitPrice(p, wholesale));
 }

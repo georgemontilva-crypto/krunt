@@ -7,7 +7,7 @@ import { Link, useParams } from "wouter";
 import { CatalogError, FlavorPicker, Reveal } from "@/components/Bits";
 import { QtyStepper } from "@/components/Cart";
 import { LazyViewer } from "@/components/LazyViewer";
-import { formatMoney, useCatalog } from "@/lib/catalog";
+import { formatMoney, priceLabel, useCatalog } from "@/lib/catalog";
 import { packImage, useCart, useFlavor } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { ViewerView } from "@/three/Viewer3D";
@@ -27,6 +27,7 @@ const VIEWS: Record<string, { v: ViewerView; label: string }[]> = {
     { v: "open", label: "Pop it" },
   ],
   "flower-jar": [{ v: "pack", label: "Jar" }],
+  "flower-1g": [{ v: "pack", label: "Display" }],
 };
 
 const FACTS: Record<string, string[]> = {
@@ -34,6 +35,7 @@ const FACTS: Record<string, string[]> = {
   "preroll-pack": ["2 hand-finished cones", "Indoor grown", "Blue Lotus infused", "Branded crutch", "Pesticide free", "Lab tested"],
   "preroll-tube": ["1 premium cone", "Crush-proof tube", "Child-resistant cap", "Blue Lotus infused", "Pesticide free", "Lab tested"],
   "flower-jar": ["Premium indoor CBG", "Indoor grown", "Glass jar", "Premium quality", "Pesticide free", "Lab tested"],
+  "flower-1g": ["Premium indoor CBG", "Indoor grown", "1 g pocket jar", "30 ct display", "Pesticide free", "Lab tested"],
 };
 
 export default function ProductDetail() {
@@ -67,8 +69,9 @@ export default function ProductDetail() {
   const views = VIEWS[slug] ?? VIEWS.disposable;
   const doTurn = (angle: number) => setTurn({ angle, nonce: Date.now() });
 
+  const soon = Boolean(product?.comingSoon);
   const addToCart = () => {
-    if (!variant || !variant.inStock) return;
+    if (!variant || !variant.inStock || soon) return;
     cart.add(variant.id, qty);
     toast.success(`${qty} × ${f.name} ${product?.shortName} added`, {
       action: { label: "View cart", onClick: () => cart.setOpen(true) },
@@ -158,7 +161,7 @@ export default function ProductDetail() {
               </AnimatePresence>
               <p className="mt-2 flex flex-wrap items-center gap-3 text-xl font-bold">
                 {product.name}
-                {product.slug === "flower-jar" && JAR_STRAIN[flavor] && (
+                {(product.slug === "flower-jar" || product.slug === "flower-1g") && JAR_STRAIN[flavor] && (
                   <span className="label border-2 px-2 py-1 text-[0.65rem]" style={{ borderColor: color, color }}>
                     {JAR_STRAIN[flavor]}
                   </span>
@@ -166,11 +169,19 @@ export default function ProductDetail() {
               </p>
               <p className="mt-3 text-smoke">{f.notes}</p>
 
-              <div className="mt-6 flex items-end gap-3">
-                <span className="font-display text-6xl">{formatMoney(unit)}</span>
-                <span className="label pb-2 text-smoke">{data?.wholesale ? `/ unit · case of ${step}` : "/ each"}</span>
-              </div>
-              {data?.wholesale ? (
+              {soon ? (
+                <p className="font-display mt-6 animate-flicker text-6xl spray-glow" style={{ color }}>Coming soon</p>
+              ) : (
+                <div className="mt-6 flex items-end gap-3">
+                  <span className="font-display text-6xl">{formatMoney(unit)}</span>
+                  <span className="label pb-2 text-smoke">{data?.wholesale ? `/ unit · case of ${step}` : "/ each"}</span>
+                </div>
+              )}
+              {soon ? (
+                <p className="mt-1 text-sm text-smoke">
+                  Pricing drops soon. <Link href="/contact" className="underline hover:text-paper">Ask us about it</Link>
+                </p>
+              ) : data?.wholesale ? (
                 <p className="mt-1 text-sm text-[var(--flavor)]">Wholesale pricing active · case {formatMoney(unit * step)}</p>
               ) : (
                 <p className="mt-1 text-sm text-smoke">
@@ -184,10 +195,16 @@ export default function ProductDetail() {
               </div>
 
               <div className="mt-8 hidden flex-wrap items-center gap-3 md:flex">
-                <QtyStepper value={qty} step={step} max={data?.wholesale ? undefined : RETAIL_MAX_QTY} onChange={v => setQty(Math.max(step, v))} />
-                <button type="button" onClick={addToCart} disabled={!variant?.inStock} className="btn btn-spray flex-1">
-                  <ShoppingBag className="h-5 w-5" /> {variant?.inStock === false ? "Sold out" : `Add to cart · ${formatMoney(unit * qty)}`}
-                </button>
+                {soon ? (
+                  <button type="button" disabled className="btn btn-spray flex-1">Coming soon</button>
+                ) : (
+                  <>
+                    <QtyStepper value={qty} step={step} max={data?.wholesale ? undefined : RETAIL_MAX_QTY} onChange={v => setQty(Math.max(step, v))} />
+                    <button type="button" onClick={addToCart} disabled={!variant?.inStock} className="btn btn-spray flex-1">
+                      <ShoppingBag className="h-5 w-5" /> {variant?.inStock === false ? "Sold out" : `Add to cart · ${formatMoney(unit * qty)}`}
+                    </button>
+                  </>
+                )}
               </div>
 
               <a href={LAB_REPORTS_URL} target="_blank" rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-between border-2 border-white/15 px-4 py-4 text-left transition hover:border-[var(--flavor)]">
@@ -243,7 +260,7 @@ export default function ProductDetail() {
                       <p className="font-display text-4xl">{p.shortName}</p>
                       <p className="text-smoke">{p.tagline}</p>
                       <p className="font-display mt-2 text-2xl text-[var(--flavor)]">
-                        {formatMoney(data.wholesale && p.wholesalePriceCents != null ? p.wholesalePriceCents : p.retailPriceCents)}
+                        {priceLabel(p, data.wholesale)}
                       </p>
                     </div>
                   </Link>
@@ -263,7 +280,8 @@ export default function ProductDetail() {
       {/* Mobile buy bar */}
       {product && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t-2 border-[var(--flavor)] bg-black/90 p-3 backdrop-blur md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="inline-flex items-center border-2 border-white/20">
+          {soon && <button type="button" disabled className="btn btn-spray min-h-12 flex-1 px-3 text-sm">Coming soon</button>}
+          <div className={cn("inline-flex items-center border-2 border-white/20", soon && "hidden")}>
             <button type="button" className="flex h-12 w-10 items-center justify-center" onClick={() => setQty(q => Math.max(step, q - step))} aria-label="Less">
               <Minus className="h-4 w-4" />
             </button>
@@ -272,7 +290,7 @@ export default function ProductDetail() {
               <Plus className="h-4 w-4" />
             </button>
           </div>
-          <button type="button" onClick={addToCart} disabled={!variant?.inStock} className="btn btn-spray min-h-12 flex-1 px-3 text-sm">
+          <button type="button" onClick={addToCart} disabled={!variant?.inStock} className={cn("btn btn-spray min-h-12 flex-1 px-3 text-sm", soon && "hidden")}>
             {variant?.inStock === false ? "Sold out" : `Add · ${formatMoney(unit * qty)}`}
           </button>
         </div>

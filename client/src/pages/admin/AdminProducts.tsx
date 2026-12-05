@@ -38,6 +38,7 @@ export function AdminProducts() {
                   wholesalePriceCents: toCents(g("wholesale")),
                   caseSize: Math.max(1, parseInt(g("caseSize") || "1")),
                   published: fd.get("published") === "on",
+                  comingSoon: fd.get("comingSoon") === "on",
                 });
                 toast.success(`${g("shortName")} saved`);
                 utils.catalog.invalidate();
@@ -51,6 +52,9 @@ export function AdminProducts() {
               <h2 className="font-display flex-1 text-4xl">{p.shortName}</h2>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="published" defaultChecked={p.published} className="h-5 w-5 accent-[var(--flavor)]" /> Visible on site
+              </label>
+              <label className="flex items-center gap-2 text-sm" title="Shows 'Coming soon' instead of the price and blocks orders">
+                <input type="checkbox" name="comingSoon" defaultChecked={p.comingSoon} className="h-5 w-5 accent-[var(--flavor)]" /> Coming soon (no price, can't be bought)
               </label>
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2">

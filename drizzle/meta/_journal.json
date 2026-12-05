@@ -15,6 +15,13 @@
       "when": 1795715131448,
       "tag": "0001_disposable_price_3999",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796486527135,
+      "tag": "0002_coming_soon_and_email",
+      "breakpoints": true
     }
   ]
 }

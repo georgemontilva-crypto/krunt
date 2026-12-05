@@ -103,32 +103,37 @@ export function Pouch({ slug, flavor }: { slug: string; flavor: string }) {
   );
 }
 
-/* ─── 3.5g glass jar ─────────────────────────────────────────────────────── */
+/* ─── Flower jars ───────────────────────────────────────────────────────── */
 
-const JAR_H = 3.0;
-const JAR_R = (JAR_H * (698 / 924)) / 2;
+/** Photo-projected jars: height in scene units and the photo's width/height. */
+const JARS: Record<string, { h: number; aspect: number; glass?: boolean }> = {
+  "flower-jar": { h: 3.0, aspect: 698 / 924 },
+  // 30-count display: clear plastic, so the photo's see-through areas stay see-through.
+  "flower-1g": { h: 3.2, aspect: 675 / 1013, glass: true },
+};
 
 /**
- * The jar is built from its product photo: a cylinder with the photo
- * projected straight on from the front, so at the viewer's angles (it never
- * turns past ~30°) it reads exactly like the shot, with real depth and light
- * sweeping across the glass. The silhouette (lid, glass edges) comes from
- * the photo's alpha.
+ * A jar built from its product photo: a cylinder with the photo projected
+ * straight on from the front, so at the viewer's angles (it never turns past
+ * ~30°) it reads exactly like the shot, with real depth and light sweeping
+ * across it. The silhouette (lid, glass edges) comes from the photo's alpha.
  */
-export function Jar({ flavor }: { flavor: string }) {
-  const map = useTexture(tex("flower-jar", flavor, "front"));
+export function Jar({ slug, flavor }: { slug: string; flavor: string }) {
+  const cfg = JARS[slug] ?? JARS["flower-jar"];
+  const map = useTexture(tex(slug, flavor, "front"));
   useMemo(() => prepTexture(map), [map]);
   const geo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(JAR_R, JAR_R, JAR_H, 96, 1, true);
+    const r = (cfg.h * cfg.aspect) / 2;
+    const g = new THREE.CylinderGeometry(r, r, cfg.h, 96, 1, true);
     const p = g.attributes.position;
     const uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {
       // Orthographic projection from the front: u follows x, v follows y.
-      uv.setXY(i, p.getX(i) / (2 * JAR_R) + 0.5, p.getY(i) / JAR_H + 0.5);
+      uv.setXY(i, p.getX(i) / (2 * r) + 0.5, p.getY(i) / cfg.h + 0.5);
     }
     uv.needsUpdate = true;
     return g;
-  }, []);
+  }, [cfg]);
   return (
     <mesh geometry={geo}>
       <meshPhysicalMaterial
@@ -136,7 +141,8 @@ export function Jar({ flavor }: { flavor: string }) {
         emissiveMap={map}
         emissive="#ffffff"
         emissiveIntensity={0.35}
-        alphaTest={0.5}
+        transparent={Boolean(cfg.glass)}
+        alphaTest={cfg.glass ? 0.02 : 0.5}
         roughness={0.25}
         clearcoat={1}
         clearcoatRoughness={0.08}

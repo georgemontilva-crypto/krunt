@@ -65,7 +65,7 @@ export function flavorByKey(key: string) {
 
 /* ─── Product line ──────────────────────────────────────────────────────── */
 
-export const PRODUCT_KINDS = ["disposable", "preroll-pack", "preroll-tube", "flower-jar"] as const;
+export const PRODUCT_KINDS = ["disposable", "preroll-pack", "preroll-tube", "flower-jar", "flower-1g"] as const;
 export type ProductKind = (typeof PRODUCT_KINDS)[number];
 
 /**
@@ -84,6 +84,8 @@ export const SEED_PRODUCTS: {
   wholesalePriceCents: number;
   caseSize: number;
   sortOrder: number;
+  /** Listed on the site with "Coming soon" instead of a price; can't be bought yet. */
+  comingSoon?: boolean;
 }[] = [
   {
     slug: "disposable",
@@ -137,9 +139,25 @@ export const SEED_PRODUCTS: {
     caseSize: 10,
     sortOrder: 4,
   },
+  {
+    slug: "flower-1g",
+    name: "Premium Indoor CBG Flower 1g",
+    shortName: "1g Jar",
+    tagline: "One gram. Pocket-sized.",
+    description:
+      "1 gram of premium indoor-grown CBG flower in a pocket-size Krunk'd jar, pulled from a 30-count display. Indoor grown, pesticide free and lab tested.",
+    netWeight: "1 gram · 30 ct display",
+    // No price yet: shown as "Coming soon". Set the prices and untick
+    // "Coming soon" in the admin to start selling it.
+    retailPriceCents: 0,
+    wholesalePriceCents: 0,
+    caseSize: 30,
+    sortOrder: 5,
+    comingSoon: true,
+  },
 ];
 
-/** Strain type printed on each 3.5g jar label. */
+/** Strain type printed on each flower jar label (3.5g and 1g). */
 export const JAR_STRAIN: Record<string, "Hybrid" | "Sativa" | "Indica"> = {
   "bacio-gelato": "Hybrid",
   "big-nasty": "Sativa",
@@ -180,7 +198,7 @@ export const RETAIL_MAX_QTY = 20;
 
 export const DEFAULT_SETTINGS = {
   company: "Krunk'd",
-  email: "hello@krunkd.com",
+  email: "hello@krunkup.com",
   phone: "",
   address: "",
   instagram: "",
