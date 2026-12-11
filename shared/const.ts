@@ -6,10 +6,6 @@ export const THIRTY_DAYS_MS = 1000 * 60 * 60 * 24 * 30;
 export const BRAND_NAME = "Krunk'd";
 export const BRAND_TAGLINE = "Get Krunk'd. Stay Legendary.";
 
-/** Every "Lab Report" button opens this shared Dropbox folder (new tab). */
-export const LAB_REPORTS_URL =
-  "https://www.dropbox.com/scl/fo/cv4o9gdup08u0j1esrvfz/ABOYFsfWB1ABixJjy2E_EZ0?rlkey=1o8domgfc1agqdogp1zmpvy7g&st=ztij7x2q&dl=0";
-
 /** Brand colours, sampled from the logo artwork. */
 export const LIME = "#c4da45";
 export const BLOOD = "#fe0308";
@@ -156,6 +152,73 @@ export const SEED_PRODUCTS: {
     comingSoon: true,
   },
 ];
+
+/* ─── Lab reports (COAs) ────────────────────────────────────────────────────
+   Hosted on the site itself: client/public/coa/<line>/<flavor>.pdf, plus every
+   page rendered as <flavor>-<n>.webp so the report reads on any phone. A
+   flavour missing from `flavors` shows "Report coming soon". To add one, drop
+   the files in and list the flavour here. */
+export const LAB_REPORT_LINES = [
+  {
+    key: "blend",
+    title: "Disposables & Pre-Rolls",
+    products: ["disposable", "preroll-pack", "preroll-tube"],
+    lab: "New Bloom Labs",
+    labNote: "ISO/IEC 17025:2017 · Chattanooga, TN",
+    sample: "Hemp live resin",
+    completed: "09/28/2026",
+    pages: 4,
+    tests: ["Cannabinoids", "Residual solvents", "Microbials", "Mycotoxins", "Pesticides", "Heavy metals"],
+    flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "king-louis", "paris-og"],
+  },
+  {
+    key: "flower",
+    title: "CBG Flower Jars",
+    products: ["flower-jar", "flower-1g"],
+    lab: "HiRes Labs",
+    labNote: "ISO/IEC 17025:2017 · Edmond, OK",
+    sample: "Hemp flower",
+    completed: "11/02/2026",
+    pages: 4,
+    tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
+    flavors: ["bacio-gelato", "big-nasty", "king-louis", "paris-og"],
+  },
+] as const satisfies readonly {
+  key: string;
+  title: string;
+  products: readonly ProductKind[];
+  lab: string;
+  labNote: string;
+  sample: string;
+  completed: string;
+  pages: number;
+  tests: readonly string[];
+  flavors: readonly FlavorKey[];
+}[];
+
+export type LabLine = (typeof LAB_REPORT_LINES)[number];
+export type LabLineKey = LabLine["key"];
+
+export function labLine(key: string): LabLine | undefined {
+  return LAB_REPORT_LINES.find(l => l.key === key);
+}
+
+/** The report line that covers a product, if any. */
+export function labLineForProduct(slug: string): LabLine | undefined {
+  return LAB_REPORT_LINES.find(l => (l.products as readonly string[]).includes(slug));
+}
+
+export function hasLabReport(line: LabLine, flavor: string): boolean {
+  return (line.flavors as readonly string[]).includes(flavor);
+}
+
+export function labReportFiles(line: LabLine, flavor: string) {
+  const base = `/coa/${line.key}/${flavor}`;
+  return {
+    pdf: `${base}.pdf`,
+    pages: Array.from({ length: line.pages }, (_, i) => `${base}-${i + 1}.webp`),
+  };
+}
 
 /** Strain type printed on each flower jar label (3.5g and 1g). */
 export const JAR_STRAIN: Record<string, "Hybrid" | "Sativa" | "Indica"> = {

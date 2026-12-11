@@ -5,14 +5,13 @@ import { Link, useLocation } from "wouter";
 import { useCart } from "@/lib/store";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { LAB_REPORTS_URL } from "@shared/const";
 import { Logo, Mark } from "./Brand";
 
 export const NAV: { href: string; label: string; external?: boolean }[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/products", label: "Products" },
-  { href: LAB_REPORTS_URL, label: "Lab Reports", external: true },
+  { href: "/lab-reports", label: "Lab Reports" },
   { href: "/contact", label: "Contact" },
 ];
 

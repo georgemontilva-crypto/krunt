@@ -1,11 +1,12 @@
-import { flavorByKey, FLAVORS, JAR_STRAIN, LAB_REPORTS_URL, RETAIL_MAX_QTY, type FlavorKey } from "@shared/const";
+import { flavorByKey, FLAVORS, hasLabReport, JAR_STRAIN, labLineForProduct, RETAIL_MAX_QTY, type FlavorKey } from "@shared/const";
 import { AnimatePresence, motion } from "motion/react";
 import { Box, Check, FlaskConical, Hand, Minus, Plus, RotateCcw, ShoppingBag, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useParams } from "wouter";
 import { CatalogError, FlavorPicker, Reveal } from "@/components/Bits";
 import { QtyStepper } from "@/components/Cart";
+import { LabReportModal } from "@/components/LabReport";
 import { LazyViewer } from "@/components/LazyViewer";
 import { formatMoney, priceLabel, useCatalog } from "@/lib/catalog";
 import { packImage, useCart, useFlavor } from "@/lib/store";
@@ -47,6 +48,8 @@ export default function ProductDetail() {
   const [turn, setTurn] = useState<{ angle: number; nonce: number }>();
   const [zoom, setZoom] = useState(1);
   const [hint, setHint] = useState(true);
+  const [labOpen, setLabOpen] = useState(false);
+  const closeLab = useCallback(() => setLabOpen(false), []);
 
   const product = data?.products.find(p => p.slug === slug);
   const step = data?.wholesale && product?.caseSize ? product.caseSize : 1;
@@ -61,6 +64,7 @@ export default function ProductDetail() {
   const variant = product?.variants.find(v => v.flavorKey === flavor);
   const soldOut = useMemo(() => product?.variants.filter(v => !v.inStock).map(v => v.flavorKey) ?? [], [product]);
   const f = flavorByKey(flavor);
+  const labLine = labLineForProduct(slug);
 
   if (isError) return <div className="wall pt-24"><CatalogError onRetry={() => refetch()} /></div>;
   if (!isLoading && !product) return <NotFound />;
@@ -207,13 +211,23 @@ export default function ProductDetail() {
                 )}
               </div>
 
-              <a href={LAB_REPORTS_URL} target="_blank" rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-between border-2 border-white/15 px-4 py-4 text-left transition hover:border-[var(--flavor)]">
-                <span className="flex items-center gap-3">
-                  <FlaskConical className="h-5 w-5 text-[var(--flavor)]" />
-                  <span className="label">Lab report · {f.name}</span>
-                </span>
-                <span className="label text-smoke">View →</span>
-              </a>
+              {labLine && hasLabReport(labLine, flavor) ? (
+                <button type="button" onClick={() => setLabOpen(true)} className="mt-4 flex w-full items-center justify-between border-2 border-white/15 px-4 py-4 text-left transition hover:border-[var(--flavor)]">
+                  <span className="flex items-center gap-3">
+                    <FlaskConical className="h-5 w-5 text-[var(--flavor)]" />
+                    <span className="label">Lab report · {f.name}</span>
+                  </span>
+                  <span className="label text-smoke">View →</span>
+                </button>
+              ) : (
+                <Link href="/lab-reports" className="mt-4 flex w-full items-center justify-between border-2 border-white/10 px-4 py-4 text-left transition hover:border-white/30">
+                  <span className="flex items-center gap-3">
+                    <FlaskConical className="h-5 w-5 text-smoke" />
+                    <span className="label text-smoke">Lab report · {f.name} · coming soon</span>
+                  </span>
+                  <span className="label text-smoke">All reports →</span>
+                </Link>
+              )}
 
               <div className="mt-10 border-t-2 border-white/10 pt-8">
                 <p className="text-paper/90">{product.description}</p>
@@ -295,6 +309,13 @@ export default function ProductDetail() {
           </button>
         </div>
       )}
+
+      <LabReportModal
+        line={labOpen ? labLine ?? null : null}
+        flavor={flavor}
+        onFlavor={key => setFlavor(key as FlavorKey)}
+        onClose={closeLab}
+      />
     </div>
   );
 }
