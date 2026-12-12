@@ -161,14 +161,27 @@ export const SEED_PRODUCTS: {
 export const LAB_REPORT_LINES = [
   {
     key: "blend",
-    title: "Disposables & Pre-Rolls",
-    products: ["disposable", "preroll-pack", "preroll-tube"],
+    title: "Disposables & Pre-Roll Tubes",
+    products: ["disposable", "preroll-tube"],
     lab: "New Bloom Labs",
     labNote: "ISO/IEC 17025:2017 · Chattanooga, TN",
     sample: "Hemp live resin",
     completed: "09/28/2026",
     pages: 4,
     tests: ["Cannabinoids", "Residual solvents", "Microbials", "Mycotoxins", "Pesticides", "Heavy metals"],
+    flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "king-louis", "paris-og"],
+  },
+  {
+    // The 2 pack has its own COA; the tube still uses the blend one above.
+    key: "preroll",
+    title: "Pre-Rolls 2 Pack",
+    products: ["preroll-pack"],
+    lab: "HiRes Labs",
+    labNote: "ISO/IEC 17025:2017 · Edmond, OK",
+    sample: "Hemp pre-roll",
+    completed: "11/02/2026",
+    pages: 4,
+    tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
     flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "king-louis", "paris-og"],
   },
   {
