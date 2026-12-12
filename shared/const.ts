@@ -166,6 +166,7 @@ export const LAB_REPORT_LINES = [
     lab: "New Bloom Labs",
     labNote: "ISO/IEC 17025:2017 · Chattanooga, TN",
     sample: "Hemp live resin",
+    batch: "3",
     completed: "09/28/2026",
     pages: 4,
     tests: ["Cannabinoids", "Residual solvents", "Microbials", "Mycotoxins", "Pesticides", "Heavy metals"],
@@ -179,6 +180,7 @@ export const LAB_REPORT_LINES = [
     lab: "HiRes Labs",
     labNote: "ISO/IEC 17025:2017 · Edmond, OK",
     sample: "Hemp pre-roll",
+    batch: "PS270373-001",
     completed: "11/02/2026",
     pages: 4,
     tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
@@ -191,6 +193,7 @@ export const LAB_REPORT_LINES = [
     lab: "HiRes Labs",
     labNote: "ISO/IEC 17025:2017 · Edmond, OK",
     sample: "Hemp flower",
+    batch: "PS270373-001",
     completed: "11/02/2026",
     pages: 4,
     tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
@@ -203,6 +206,7 @@ export const LAB_REPORT_LINES = [
   lab: string;
   labNote: string;
   sample: string;
+  batch: string;
   completed: string;
   pages: number;
   tests: readonly string[];
