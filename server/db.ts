@@ -7,11 +7,13 @@ import {
   type SiteSettings,
   type WholesaleStatus,
 } from "@shared/const";
+import type { LabReportOverride } from "@shared/labReports";
 import { and, asc, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   adminUsers,
   contactMessages,
+  labReports,
   orderItems,
   orders,
   productVariants,
@@ -367,4 +369,68 @@ export async function setSetting(key: string, value: string) {
     .insert(siteSettings)
     .values({ key, value })
     .onDuplicateKeyUpdate({ set: { value } });
+}
+
+/* ─── Lab reports ────────────────────────────────────────────────────────── */
+
+/** Every column but the file bytes, plus whether there are any. */
+const labOverrideCols = {
+  id: labReports.id,
+  productSlug: labReports.productSlug,
+  flavorKey: labReports.flavorKey,
+  hidden: labReports.hidden,
+  title: labReports.title,
+  lab: labReports.lab,
+  batch: labReports.batch,
+  testedOn: labReports.testedOn,
+  fileName: labReports.fileName,
+  sizeBytes: labReports.sizeBytes,
+  hasFile: sql<number>`${labReports.file} is not null`,
+  updatedAt: labReports.updatedAt,
+};
+
+const toOverride = (r: Omit<LabReportOverride, "hasFile"> & { hasFile: number | boolean }): LabReportOverride => ({
+  ...r,
+  hidden: Boolean(r.hidden),
+  hasFile: Boolean(Number(r.hasFile)),
+});
+
+export async function listLabOverrides(): Promise<LabReportOverride[]> {
+  const rows = await (await requireDb()).select(labOverrideCols).from(labReports);
+  return rows.map(toOverride);
+}
+
+export async function getLabFile(id: number) {
+  const rows = await (await requireDb())
+    .select({ file: labReports.file, fileName: labReports.fileName, hidden: labReports.hidden })
+    .from(labReports)
+    .where(eq(labReports.id, id))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export type LabOverrideFields = {
+  hidden?: boolean;
+  title?: string | null;
+  lab?: string | null;
+  batch?: string | null;
+  testedOn?: string | null;
+  fileName?: string | null;
+  sizeBytes?: number | null;
+  file?: Buffer | null;
+};
+
+/** Creates or updates the admin row for one product × flavour. */
+export async function upsertLabOverride(productSlug: string, flavorKey: string, set: LabOverrideFields) {
+  await (await requireDb())
+    .insert(labReports)
+    .values({ productSlug, flavorKey, ...set })
+    .onDuplicateKeyUpdate({ set: { ...set, updatedAt: new Date() } });
+}
+
+/** Drops the admin row: the built-in report (if any) shows again. */
+export async function deleteLabOverride(productSlug: string, flavorKey: string) {
+  await (await requireDb())
+    .delete(labReports)
+    .where(and(eq(labReports.productSlug, productSlug), eq(labReports.flavorKey, flavorKey)));
 }

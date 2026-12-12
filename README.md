@@ -8,11 +8,11 @@ E-commerce retail + wholesale de Krunk'd (disposables y pre-rolls botánicos, Bl
 
 - **Home**: muro de grafiti donde se puede pintar con spray (mantener clic / modo "Tag the wall" en móvil), stickers arrastrables, producto en 3D, el sitio entero cambia al color del sabor elegido, sección "Pop the top" con el tubo 3D que se abre al hacer scroll.
 - **Products / Product**: visor 3D interactivo tipo Apple (arrastrar 360°, frente/lado/atrás, zoom). Pouch, dispositivo desechable, conos, y el tubo que se abre y saca el pre-roll.
-- **Lab Reports** (`/lab-reports`): los COA viven en la propia web (`client/public/coa/<línea>/<sabor>.pdf` + páginas `.webp`), con visor en modal desde cada producto y descarga del PDF. Para añadir uno: subir los archivos y listar el sabor en `LAB_REPORT_LINES` (`shared/const.ts`). Líneas: `blend` (Disposables y Pre-Roll Tubes, New Bloom Labs), `preroll` (Pre-Rolls 2 pack, HiRes Labs) y `flower` (CBG Flower 3.5g y 1g, HiRes Labs).
+- **Lab Reports** (`/lab-reports`): buscador y una fila por producto × sabor, con visor dentro de la web y descarga del PDF. Los COA de serie están en `client/public/coa/` (`LAB_REPORT_LINES` en `shared/const.ts`); desde **Admin → Lab Reports** se suben PDFs nuevos (se guardan en MySQL, tabla `lab_reports`, máx. 15 MB), se reemplazan, se editan lote/laboratorio/fecha, se ocultan o se vuelve al original.
 - **About us**, **Contact** (guarda en BD + email opcional), verificación 21+.
 - **Wholesale**: registro de tiendas → aprobación manual en el admin → ven precio mayorista y compran por cajas.
 - **Checkout sin cobro**: el pedido queda "Awaiting payment" y el equipo envía el link de pago. La pasarela se conecta después.
-- **Admin** (`/admin`): dashboard, pedidos (estado, tracking, email al cliente), mayoristas (aprobar/rechazar), productos (precios retail/mayorista, tamaño de caja, stock por sabor), mensajes, ajustes (contacto, envío, texto de pago), admins.
+- **Admin** (`/admin`): dashboard, pedidos (estado, tracking, email al cliente), mayoristas (aprobar/rechazar), productos (precios retail/mayorista, tamaño de caja, stock por sabor), lab reports, mensajes, ajustes (contacto, envío, texto de pago), admins.
 
 ## Deploy en Railway
 

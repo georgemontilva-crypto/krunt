@@ -1,17 +1,10 @@
-import {
-  FLAVORS,
-  hasLabReport,
-  labLine,
-  labLineForProduct,
-  labReportFiles,
-  SEED_PRODUCTS,
-  type LabLine,
-} from "@shared/const";
+import { FLAVORS, SEED_PRODUCTS } from "@shared/const";
+import type { PublicLabReport } from "@shared/labReports";
 import { Download, FlaskConical, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { PageHead, Reveal } from "@/components/Bits";
-import { LabReportModal } from "@/components/LabReport";
+import { downloadHref, findLabReport, LabReportModal, useLabReports } from "@/components/LabReport";
 import { packImage } from "@/lib/store";
 
 /** Letters and digits only, so "PS270373-001", "ps270373001" and "#PS270373" all match. */
@@ -20,41 +13,34 @@ const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "");
 type Row = {
   key: string;
   flavor: (typeof FLAVORS)[number];
-  line: LabLine | undefined;
-  ready: boolean;
+  report: PublicLabReport | null;
 };
 
 type Group = { slug: string; name: string; netWeight: string; rows: Row[] };
 
 /** One section per product, one row per flavour: every product shows up, reported or not. */
-const GROUPS: Group[] = [...SEED_PRODUCTS]
-  .sort((a, b) => a.sortOrder - b.sortOrder)
-  .map(p => {
-    const line = labLineForProduct(p.slug);
-    return {
+function buildGroups(all: PublicLabReport[]): Group[] {
+  return [...SEED_PRODUCTS]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(p => ({
       slug: p.slug,
       name: p.shortName,
       netWeight: p.netWeight,
-      rows: FLAVORS.map(f => ({
-        key: `${p.slug}-${f.key}`,
-        flavor: f,
-        line,
-        ready: Boolean(line && hasLabReport(line, f.key)),
-      })),
-    };
-  });
+      rows: FLAVORS.map(f => ({ key: `${p.slug}-${f.key}`, flavor: f, report: findLabReport(all, p.slug, f.key) })),
+    }));
+}
 
 /**
  * A row matches on its flavour or product name; otherwise on the batch or lab
  * of its report, so a batch number off the pack narrows the list to it.
  */
-function filterGroups(query: string): Group[] {
-  if (!query) return GROUPS;
-  return GROUPS.map(g => {
+function filterGroups(groups: Group[], query: string): Group[] {
+  if (!query) return groups;
+  return groups.map(g => {
     const byProduct = normalize(g.name).includes(query);
     const rows = g.rows.filter(r => {
       if (byProduct || normalize(r.flavor.name).includes(query)) return true;
-      return r.ready && r.line ? normalize(`${r.line.batch} ${r.line.lab}`).includes(query) : false;
+      return r.report ? normalize(`${r.report.batch} ${r.report.lab}`).includes(query) : false;
     });
     return { ...g, rows };
   }).filter(g => g.rows.length > 0);
@@ -62,7 +48,7 @@ function filterGroups(query: string): Group[] {
 
 /**
  * Every certificate of analysis, hosted on the site. /lab-reports?q=… pre-fills
- * the search; ?line=flower&flavor=big-nasty opens one report straight away.
+ * the search; ?product=flower-jar&flavor=big-nasty opens one report straight away.
  */
 export default function LabReports() {
   const search = useSearch();
@@ -70,17 +56,17 @@ export default function LabReports() {
   const [query, setQuery] = useState(initial);
   useEffect(() => setQuery(initial), [initial]);
 
-  const [open, setOpen] = useState<{ line: LabLine; flavor: string } | null>(null);
+  const all = useLabReports();
+  const [open, setOpen] = useState<PublicLabReport | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(search);
-    const line = labLine(q.get("line") ?? "");
-    const flavor = q.get("flavor") ?? "";
-    if (line && hasLabReport(line, flavor)) setOpen({ line, flavor });
-  }, [search]);
+    const r = findLabReport(all, q.get("product") ?? "", q.get("flavor") ?? "");
+    if (r) setOpen(r);
+  }, [search, all]);
   const close = useCallback(() => setOpen(null), []);
 
   const q = normalize(query);
-  const groups = useMemo(() => filterGroups(q), [q]);
+  const groups = useMemo(() => filterGroups(buildGroups(all), q), [all, q]);
 
   return (
     <>
@@ -152,9 +138,9 @@ export default function LabReports() {
       </div>
 
       <LabReportModal
-        line={open?.line ?? null}
-        flavor={open?.flavor ?? ""}
-        onFlavor={key => setOpen(o => (o ? { ...o, flavor: key } : o))}
+        report={open}
+        siblings={open ? all.filter(r => r.productSlug === open.productSlug) : []}
+        onSelect={setOpen}
         onClose={close}
       />
     </>
@@ -170,9 +156,9 @@ function ReportRow({
   slug: string;
   productName: string;
   row: Row;
-  onOpen: (o: { line: LabLine; flavor: string }) => void;
+  onOpen: (r: PublicLabReport) => void;
 }) {
-  const { flavor: f, line, ready } = row;
+  const { flavor: f, report } = row;
   return (
     <li
       className="grid gap-x-6 gap-y-3 border-b-2 border-white/10 py-5 md:grid-cols-[300px_1fr]"
@@ -197,26 +183,26 @@ function ReportRow({
         </span>
       </Link>
 
-      {ready && line ? (
+      {report ? (
         <div className="flex flex-col gap-3 self-center sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="font-bold text-paper">Certificate of Analysis · {line.sample}</p>
-            <p className="label mt-1 text-[0.62rem] text-smoke">
-              Batch {line.batch}&nbsp;&nbsp;/&nbsp;&nbsp;Tested {line.completed}&nbsp;&nbsp;/&nbsp;&nbsp;{line.lab}
+            <p className="font-bold text-paper">{report.title}</p>
+            <p className="label mt-1 whitespace-pre-wrap text-[0.62rem] text-smoke">
+              {[report.batch && `Batch ${report.batch}`, report.testedOn && `Tested ${report.testedOn}`, report.lab].filter(Boolean).join("  /  ")}
             </p>
           </div>
           <div className="flex shrink-0 gap-2 self-start sm:self-auto">
             <button
               type="button"
-              onClick={() => onOpen({ line, flavor: f.key })}
+              onClick={() => onOpen(report)}
               className="label flex items-center gap-2 border-2 px-4 py-3 text-[0.68rem] text-black transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#000]"
               style={{ borderColor: f.color, background: f.color }}
             >
               <FlaskConical className="h-4 w-4" /> Open report
             </button>
             <a
-              href={labReportFiles(line, f.key).pdf}
-              download={`Krunkd-${line.key}-${f.key}-COA.pdf`}
+              href={downloadHref(report)}
+              download={report.fileName}
               className="flex w-12 items-center justify-center border-2 border-paper/30 transition hover:border-[var(--row)] hover:text-[var(--row)]"
               aria-label={`Download ${f.name} ${productName} lab report PDF`}
             >

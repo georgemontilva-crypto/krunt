@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   int,
   mysqlEnum,
   mysqlTable,
@@ -145,3 +146,38 @@ export const siteSettings = mysqlTable("site_settings", {
   key: varchar("key", { length: 64 }).primaryKey(),
   value: text("value"),
 });
+
+/** Raw file bytes. MEDIUMBLOB holds up to 16 MB, enough for any COA. */
+const mediumBlob = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "mediumblob",
+});
+
+/**
+ * Admin changes to the lab reports, one row per product × flavour. The reports
+ * that ship with the site (shared/const.ts, client/public/coa) are the base;
+ * a row here can replace the PDF, change the details shown, or hide it.
+ * Deleting the row puts the original back. Uploaded PDFs live in `file` so they
+ * survive redeploys without extra storage.
+ */
+export const labReports = mysqlTable(
+  "lab_reports",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    productSlug: varchar("product_slug", { length: 64 }).notNull(),
+    flavorKey: varchar("flavor_key", { length: 64 }).notNull(),
+    /** Hidden from the site (whether the PDF is uploaded or built in). */
+    hidden: boolean("hidden").notNull().default(false),
+    /** null = keep the built-in value. */
+    title: varchar("title", { length: 255 }),
+    lab: varchar("lab", { length: 255 }),
+    batch: varchar("batch", { length: 120 }),
+    testedOn: varchar("tested_on", { length: 32 }),
+    fileName: varchar("file_name", { length: 255 }),
+    sizeBytes: int("size_bytes"),
+    file: mediumBlob("file"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  t => [uniqueIndex("lab_report_product_flavor").on(t.productSlug, t.flavorKey)]
+);
+export type LabReportRow = typeof labReports.$inferSelect;

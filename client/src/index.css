@@ -206,6 +206,21 @@ body {
   background: var(--color-paper);
   color: #000;
 }
+/* Small action buttons in admin tables. */
+.admin-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid rgb(255 255 255 / 0.18);
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: border-color 0.15s, color 0.15s;
+}
+.admin-act:hover {
+  border-color: var(--flavor);
+  color: var(--flavor);
+}
 .btn-ink {
   background: #000;
   color: var(--color-paper);

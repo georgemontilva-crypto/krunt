@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Mail, Package, Receipt, Settings, Store } from "lucide-react";
+import { FlaskConical, LayoutDashboard, LogOut, Mail, Package, Receipt, Settings, Store } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link, Route, Switch, useLocation } from "wouter";
@@ -7,6 +7,7 @@ import { Field, formObject, Input } from "@/components/Form";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { AdminDashboard } from "./AdminDashboard";
+import { AdminLabReports } from "./AdminLabReports";
 import { AdminMessages } from "./AdminMessages";
 import { AdminOrders } from "./AdminOrders";
 import { AdminProducts } from "./AdminProducts";
@@ -18,6 +19,7 @@ const NAV = [
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/wholesale", label: "Wholesale", icon: Store },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/lab-reports", label: "Lab Reports", icon: FlaskConical },
   { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
@@ -120,6 +122,7 @@ export default function AdminApp() {
             <Route path="/admin/orders" component={AdminOrders} />
             <Route path="/admin/wholesale" component={AdminWholesale} />
             <Route path="/admin/products" component={AdminProducts} />
+            <Route path="/admin/lab-reports" component={AdminLabReports} />
             <Route path="/admin/messages" component={AdminMessages} />
             <Route path="/admin/settings" component={AdminSettings} />
             <Route><p>Not found</p></Route>

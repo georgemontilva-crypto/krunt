@@ -8,6 +8,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { runMigrations } from "../migrate";
 import { listCatalog, seedCatalog } from "../db";
+import { registerLabReportRoutes } from "../labReportRoutes";
 
 async function startServer() {
   // Schema first, then the catalogue: a fresh Railway MySQL provisions itself
@@ -37,6 +38,9 @@ async function startServer() {
     }
     res.json({ ok: true, db, products });
   });
+
+  // Before the JSON parser: the upload sends the PDF as the raw body.
+  registerLabReportRoutes(app);
 
   app.use(express.json({ limit: "1mb" }));
   app.use("/api/trpc", createExpressMiddleware({ router: appRouter, createContext }));

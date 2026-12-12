@@ -1,4 +1,4 @@
-import { flavorByKey, FLAVORS, hasLabReport, JAR_STRAIN, labLineForProduct, RETAIL_MAX_QTY, type FlavorKey } from "@shared/const";
+import { flavorByKey, FLAVORS, JAR_STRAIN, RETAIL_MAX_QTY, type FlavorKey } from "@shared/const";
 import { AnimatePresence, motion } from "motion/react";
 import { Box, Check, FlaskConical, Hand, Minus, Plus, RotateCcw, ShoppingBag, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Link, useParams } from "wouter";
 import { CatalogError, FlavorPicker, Reveal } from "@/components/Bits";
 import { QtyStepper } from "@/components/Cart";
-import { LabReportModal } from "@/components/LabReport";
+import { findLabReport, LabReportModal, useLabReports } from "@/components/LabReport";
 import { LazyViewer } from "@/components/LazyViewer";
 import { formatMoney, priceLabel, useCatalog } from "@/lib/catalog";
 import { packImage, useCart, useFlavor } from "@/lib/store";
@@ -49,6 +49,7 @@ export default function ProductDetail() {
   const [zoom, setZoom] = useState(1);
   const [hint, setHint] = useState(true);
   const [labOpen, setLabOpen] = useState(false);
+  const labReports = useLabReports();
   const closeLab = useCallback(() => setLabOpen(false), []);
 
   const product = data?.products.find(p => p.slug === slug);
@@ -64,7 +65,7 @@ export default function ProductDetail() {
   const variant = product?.variants.find(v => v.flavorKey === flavor);
   const soldOut = useMemo(() => product?.variants.filter(v => !v.inStock).map(v => v.flavorKey) ?? [], [product]);
   const f = flavorByKey(flavor);
-  const labLine = labLineForProduct(slug);
+  const labReport = findLabReport(labReports, slug, flavor);
 
   if (isError) return <div className="wall pt-24"><CatalogError onRetry={() => refetch()} /></div>;
   if (!isLoading && !product) return <NotFound />;
@@ -211,7 +212,7 @@ export default function ProductDetail() {
                 )}
               </div>
 
-              {labLine && hasLabReport(labLine, flavor) ? (
+              {labReport ? (
                 <button type="button" onClick={() => setLabOpen(true)} className="mt-4 flex w-full items-center justify-between border-2 border-white/15 px-4 py-4 text-left transition hover:border-[var(--flavor)]">
                   <span className="flex items-center gap-3">
                     <FlaskConical className="h-5 w-5 text-[var(--flavor)]" />
@@ -311,9 +312,9 @@ export default function ProductDetail() {
       )}
 
       <LabReportModal
-        line={labOpen ? labLine ?? null : null}
-        flavor={flavor}
-        onFlavor={key => setFlavor(key as FlavorKey)}
+        report={labOpen ? labReport : null}
+        siblings={labReports.filter(r => r.productSlug === slug)}
+        onSelect={r => setFlavor(r.flavorKey as FlavorKey)}
         onClose={closeLab}
       />
     </div>
