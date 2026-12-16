@@ -161,8 +161,8 @@ export const SEED_PRODUCTS: {
 export const LAB_REPORT_LINES = [
   {
     key: "blend",
-    title: "Disposables & Pre-Roll Tubes",
-    products: ["disposable", "preroll-tube"],
+    title: "Disposables",
+    products: ["disposable"],
     lab: "New Bloom Labs",
     labNote: "ISO/IEC 17025:2017 · Chattanooga, TN",
     sample: "Hemp live resin",
@@ -173,18 +173,19 @@ export const LAB_REPORT_LINES = [
     flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "king-louis", "paris-og"],
   },
   {
-    // The 2 pack has its own COA; the tube still uses the blend one above.
+    // One COA for every pre-roll (2 pack and tube), all flavours: the same
+    // PDF saved once per flavour. The report carries no batch number.
     key: "preroll",
-    title: "Pre-Rolls 2 Pack",
-    products: ["preroll-pack"],
-    lab: "HiRes Labs",
-    labNote: "ISO/IEC 17025:2017 · Edmond, OK",
-    sample: "Hemp pre-roll",
-    batch: "PS270373-001",
-    completed: "11/02/2026",
-    pages: 4,
-    tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
-    flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "king-louis", "paris-og"],
+    title: "Pre-Rolls",
+    products: ["preroll-pack", "preroll-tube"],
+    lab: "FESA Labs",
+    labNote: "fesalabs.com",
+    sample: "CBG Preroll",
+    batch: "",
+    completed: "12/14/2026",
+    pages: 1,
+    tests: ["Cannabinoids"],
+    flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "candy-gas", "king-louis", "paris-og"],
   },
   {
     key: "flower",

@@ -1,4 +1,5 @@
 import {
+  flavorByKey,
   FLAVORS,
   hasLabReport,
   labLineForProduct,
@@ -60,7 +61,11 @@ export function builtInLabReport(productSlug: string, flavorKey: string): Public
     batch: line.batch,
     testedOn: line.completed,
     pdfUrl: files.pdf,
-    fileName: `Krunkd-${productSlug}-${flavorKey}-COA.pdf`,
+    // Pre-roll PDFs download under the flavour's own name ("Big Nasty.pdf").
+    fileName:
+      line.key === "preroll"
+        ? `${flavorByKey(flavorKey).name}.pdf`
+        : `Krunkd-${productSlug}-${flavorKey}-COA.pdf`,
     pages: files.pages,
     source: "built-in",
   };
