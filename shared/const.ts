@@ -188,17 +188,19 @@ export const LAB_REPORT_LINES = [
     flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "candy-gas", "king-louis", "paris-og"],
   },
   {
+    // One COA for every flower jar (3.5g and 1g), all flavours: the same PDF
+    // saved once per flavour. The report carries no batch number.
     key: "flower",
     title: "CBG Flower Jars",
     products: ["flower-jar", "flower-1g"],
-    lab: "HiRes Labs",
-    labNote: "ISO/IEC 17025:2017 · Edmond, OK",
-    sample: "Hemp flower",
-    batch: "PS270373-001",
-    completed: "11/02/2026",
-    pages: 4,
-    tests: ["Potency", "Moisture", "Heavy metals", "Microbial impurities", "Pesticides"],
-    flavors: ["bacio-gelato", "big-nasty", "king-louis", "paris-og"],
+    lab: "FESA Labs",
+    labNote: "fesalabs.com",
+    sample: "CBG Flower",
+    batch: "",
+    completed: "08/21/2026",
+    pages: 1,
+    tests: ["Cannabinoids"],
+    flavors: ["bacio-gelato", "big-nasty", "blue-skittles", "candy-gas", "king-louis", "paris-og"],
   },
 ] as const satisfies readonly {
   key: string;
